@@ -69,3 +69,21 @@ Bash
 npm run dev
 7. Contributors
 H Ravikumar    
+
+
+
+
+
+step af exectuion 
+1:We import our auth routes and mount them at /auth. Now POST /auth/register and POST /auth/login are accessible.
+2: User.create(req.body) takes the name, email, and password from the request and creates a new document in MongoDB. If the email already    exists,    it throws an error caught by the catch block.
+
+    Why Do We Need JWT for Login?
+    After a user logs in, how does the server know they're authenticated on future requests (like uploading a resume)? We can't ask them to log in every time.
+
+    JWT (JSON Web Token) solves this:
+    1. User logs in with email + password
+    2. Server verifies credentials and creates a signed token
+    3. Client stores the token and sends it with every future request
+    4. Server verifies the token — no need to check the database again
+*Now that our backend can register users, we need to build the frontend form. When the user fills in their details and clicks Register, we send that data to our /auth/register endpoint.
