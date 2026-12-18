@@ -1,5 +1,8 @@
 // Write your code here
 import {parseResume} from "../utils/resumeParser.js"
+import { extractKeywords } from "../utils/keywordExtractor.js"
+import { calculateATSScore } from "../utils/atsScore.js"
+import { analyzeWithGemini } from "../utils/aiAnalyzer.js"
 
 export const uploadResume  = async (req,res) => {
     try{
@@ -24,5 +27,34 @@ export const uploadResume  = async (req,res) => {
     }catch(error){
         console.error("Upload Resume Error:", error);
         res.status(500).json({ error: error.message });
+    }
+}
+
+
+export const analayzeResume = async (req,res)=>{
+    try{
+        const {resumeText,jobDescription} = req.body 
+
+        if (!resumeText || !jobDescription){
+            return res.status(400).json([{error:"Missing of resume text and"}])
+        }
+        const jdKeyword = extractKeywords(jobDescription)
+        const resumeKeywords = extractKeywords(resumeText)
+
+        const score = calculateATSScore(jdKeyword,resumeKeywords)
+
+        console.log("ats score",score)
+
+        const suggesations = await analyzeWithGemini(resumeText,jobDescription)
+
+        res.json({
+            success:true,
+            score,
+            suggestions
+        })
+
+    }catch(err){
+        console.error("Analyze Resume Error:", err);
+        res.status(500).json({ error: err.message });
     }
 }
