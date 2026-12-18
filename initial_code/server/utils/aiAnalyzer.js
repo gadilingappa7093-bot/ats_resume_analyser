@@ -37,3 +37,65 @@ ${resumeText}
 Job Description:
 ${jobDescription}
 `;
+
+import dotenv from "dotenv" 
+dotenv.config() 
+
+export const analyzeWithGemini = async (resumeText, jobDescription) => {
+    try{
+        if(!process.env.GEMINI_API_KEY){
+            throw new Error("Gemimi api key not found")
+        }
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+            {
+                method:"POST",
+                headers:{
+                    "Content-type":"application/json",
+                    "x-goog-api-key":process.env.GEMINI_API_KEY
+                },
+                body:JSON.stringify({
+                    contents:[{
+                        parts:[{
+                            text:buildPrompt(resumeText,jobDescription)
+                        }]
+                    }],
+                    generationConfig:{
+                        temperature:0.2
+                    }
+                })
+            }
+        )
+        const data = await response.json()
+
+        if(!response.ok){
+            console.error("gemini appi error:",data)
+            throw new Error("gemini api error")
+        }
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
+        if(!rawText){
+            throw new Error("empty gemini response")
+
+        }
+        try{
+            const parsed = JSON.parse(
+                rawText
+                .replace(/```json/g,"")
+                .replace(/```/g,"")
+                .trim()
+            )
+            return parsed
+        }catch(parseError){
+            console.warn("json parsing failed , retruning raw model output")
+            return {
+                succes:false,
+                raw_model_output:rawText 
+            }
+        }
+    }catch(err){
+        console.error("Gemini Fatal Error:", err.message);
+        return {
+        success: false,
+        error: err.message
+        };
+        }
+}
