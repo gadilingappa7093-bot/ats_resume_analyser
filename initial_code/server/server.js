@@ -3,11 +3,13 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
+import resumeRoutes from "./routes/resumeRoutes.js"
 
 dotenv.config();
 
 const app = express();
 app.use("/auth", authRoutes);
+app.use("/resume",resumeRoutes)
 
 app.use(express.json());
 app.use(cors());
